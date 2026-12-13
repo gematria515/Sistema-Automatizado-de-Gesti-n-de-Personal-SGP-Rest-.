@@ -1,65 +1,61 @@
+
 package com.sgprest.controller;
 
-import com.sgprest.domain.Empleado;
-import com.sgprest.service.EmpleadoService;
+import com.sgprest.service.CuentaAccesoService;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
-import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RequestMapping;
 
 @Controller
 @RequiredArgsConstructor
 public class AccesoController {
 
-    private final EmpleadoService empleadoService;
+    private final CuentaAccesoService cuentaAccesoService;
 
     @GetMapping("/")
     public String inicio(HttpSession session) {
-        if (session.getAttribute("rol") == null) {
-            return "redirect:/login";
+
+        // Se obtiene el usuario autenticado
+        var auth = SecurityContextHolder.getContext().getAuthentication();
+
+        var cuenta = cuentaAccesoService.getCuenta(auth.getName())
+                .orElse(null);
+
+        // Se verifica que la cuenta y el rol sean validos
+        if (cuenta == null || auth.getAuthorities().stream().noneMatch(
+                permiso -> permiso.getAuthority().equals(
+                        "ROLE_" + cuenta.getPerfil().getNombre()))) {
+
+            SecurityContextHolder.clearContext();
+            session.invalidate();
+
+            return "redirect:/login?error=true";
         }
-        return "index";
-    }
 
-    // Pantalla de selección de perfil del prototipo
-    @GetMapping("/login")
-    public String login(Model model) {
-        model.addAttribute("empleados", empleadoService.getEmpleados(true));
-        return "login";
-    }
+        // Se guarda el rol del usuario en la sesion
+        session.setAttribute("rol", cuenta.getPerfil().getNombre());
 
-    @PostMapping("/login")
-    public String ingresar(
-            @RequestParam String rol,
-            @RequestParam(required = false) Long idEmpleado,
-            HttpSession session) {
-
-        if ("EMPLEADO".equals(rol)) {
-            if (idEmpleado == null) {
-                return "redirect:/login";
-            }
-            Empleado empleado = empleadoService.getEmpleado(idEmpleado).orElse(null);
-            if (empleado == null) {
-                return "redirect:/login";
-            }
-            session.setAttribute("usuario", empleado.getNombre());
-            session.setAttribute("empleadoId", empleado.getId());
+        if (cuenta.getEmpleado() != null) {
+            session.setAttribute("usuario", cuenta.getEmpleado().getNombre());
+            session.setAttribute("empleadoId", cuenta.getEmpleado().getId());
         } else {
             session.setAttribute("usuario", "Administrador");
             session.removeAttribute("empleadoId");
         }
 
-        session.setAttribute("rol", rol);
-
-        return "redirect:/";
+        return "index";
     }
 
-    @PostMapping("/salir")
-    public String salir(HttpSession session) {
-        session.invalidate();
-        return "redirect:/login";
+    @GetMapping("/login")
+    public String login() {
+        return "login";
+    }
+
+    @RequestMapping("/acceso_denegado")
+    public String accesoDenegado() {
+        return "acceso_denegado";
     }
 }
