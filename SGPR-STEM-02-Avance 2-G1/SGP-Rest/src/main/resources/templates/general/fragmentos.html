@@ -77,7 +77,28 @@
             <span th:text="${session.usuario}">Usuario</span>
 
             <small th:text="${session.rol}">Personal</small>
+            
+            <a class="sgp-language"
+               style="transform: translateY(-2px);"
+               th:with="enIngles=${#locale.language == 'en'}"
+               th:href="${enIngles ? '?lang=es' : '?lang=en'}"
+               th:attr="hreflang=${enIngles ? 'es' : 'en'}">
 
+                <i class="fa-solid fa-globe sgp-language__icon" aria-hidden="true"></i>
+
+                <span class="sgp-language__name"
+                      th:lang="${enIngles ? 'es' : 'en'}"
+                      th:text="${enIngles ? 'Español' : 'English'}">
+                    English
+                </span>
+
+                <span class="sgp-language__code"
+                      th:text="${enIngles ? 'ES' : 'EN'}"
+                      aria-hidden="true">
+                    EN
+                </span>
+            </a>
+            
             <form th:action="@{/logout}" method="post">
                 <button type="submit">
                     <i class="fa-solid fa-right-from-bracket"></i>
