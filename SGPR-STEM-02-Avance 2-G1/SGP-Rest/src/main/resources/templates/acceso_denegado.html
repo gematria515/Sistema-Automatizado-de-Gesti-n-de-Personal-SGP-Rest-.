@@ -1,0 +1,46 @@
+
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+
+    <head th:replace="~{general/fragmentos :: head}"></head>
+
+    <body class="sgp-app">
+
+        <header th:replace="~{general/fragmentos :: header}"></header>
+
+        <main class="sgp-content">
+
+            <div class="row my-5">
+                <div class="col-md-6 offset-md-3">
+
+                    <div class="card">
+
+                        <div class="card-header bg-danger text-white text-center">
+                            <h2>
+                                <i class="fa-solid fa-lock"></i>
+                                [[#{error}]]
+                            </h2>
+                        </div>
+
+                        <div class="card-body text-center">
+                            <h5>[[#{error.recurso.acceso}]]</h5>
+
+                            <a class="btn btn-success mt-3" th:href="@{/}">
+                                <i class="fa-solid fa-house"></i>
+                                [[#{plantilla.resumen}]]
+                            </a>
+                        </div>
+
+                    </div>
+
+                </div>
+            </div>
+
+        </main>
+
+        <footer th:replace="~{general/fragmentos :: footer}"></footer>
+
+    </body>
+</html>

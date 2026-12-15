@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml"
       xmlns:th="http://www.thymeleaf.org">
@@ -21,44 +22,68 @@
                 <h2>[[#{login.titulo}]]</h2>
                 <p>[[#{login.subtitulo}]]</p>
 
-                <div class="row g-3">
-                    <div class="col-md-6">
-                        <div class="card p-3 h-100">
-                            <h5>
-                                <i class="fa-solid fa-user-shield"></i>
-                                [[#{login.admin}]]
-                            </h5>
-                            <p class="text-muted">[[#{login.admin.texto}]]</p>
-                            <form th:action="@{/login}" method="post">
-                                <input type="hidden" name="rol" value="ADMIN"/>
-                                <button type="submit" class="btn btn-success w-100">
-                                    [[#{login.admin.entrar}]]
-                                </button>
-                            </form>
-                        </div>
-                    </div>
+                <div class="card">
+                    <div class="card-body">
 
-                    <div class="col-md-6">
-                        <div class="card p-3 h-100">
-                            <h5>
-                                <i class="fa-solid fa-user"></i>
-                                [[#{login.empleado}]]
-                            </h5>
-                            <p class="text-muted">[[#{login.empleado.texto}]]</p>
-                            <form th:action="@{/login}" method="post">
-                                <input type="hidden" name="rol" value="EMPLEADO"/>
-                                <select name="idEmpleado" class="form-select mb-2" required>
-                                    <option th:each="e : ${empleados}"
-                                            th:value="${e.id}"
-                                            th:text="${e.nombre}"></option>
-                                </select>
-                                <button type="submit" class="btn btn-success w-100">
-                                    [[#{login.empleado.entrar}]]
+                        <form method="POST" th:action="@{/login}">
+
+                            <!-- Nombre de usuario -->
+                            <div class="row my-3">
+                                <label for="username" class="col-md-1 my-auto">
+                                    <i class="fas fa-user-lock"></i>
+                                </label>
+                                <div class="col-md-11 my-auto">
+                                    <input class="form-control"
+                                           id="username"
+                                           type="text"
+                                           name="username"
+                                           th:placeholder="#{login.username}"
+                                           required/>
+                                </div>
+                            </div>
+
+                            <!-- Contrasena -->
+                            <div class="row my-3">
+                                <label for="password" class="col-md-1 my-auto">
+                                    <i class="fas fa-key"></i>
+                                </label>
+                                <div class="col-md-11 my-auto">
+                                    <input class="form-control"
+                                           id="password"
+                                           type="password"
+                                           name="password"
+                                           th:placeholder="#{login.password}"
+                                           required/>
+                                </div>
+                            </div>
+
+                            <!-- Boton de ingreso -->
+                            <div class="mt-4">
+                                <button class="btn btn-success w-100"
+                                        type="submit">
+                                    <i class="fas fa-sign-in-alt"></i>
+                                    [[#{login.login}]]
                                 </button>
-                            </form>
-                        </div>
+                            </div>
+
+                        </form>
                     </div>
                 </div>
+
+                <!-- Manejo de errores -->
+                <div th:if="${param.error != null}"
+                     class="alert alert-danger mt-3 text-center"
+                     role="alert">
+                    [[#{error.login}]]
+                </div>
+
+                <!-- Manejo de logout -->
+                <div th:if="${param.logout != null}"
+                     class="alert alert-success mt-3 text-center"
+                     role="alert">
+                    [[#{logout.mensaje}]]
+                </div>
+
             </div>
         </main>
     </body>

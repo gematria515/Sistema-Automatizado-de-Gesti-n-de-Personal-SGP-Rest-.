@@ -3,7 +3,8 @@
     <h2>[[#{solicitud.listado}]]</h2>
     <p class="sgp-subtitle">[[#{solicitud.subtitulo}]]</p>
 
-    <div class="row py-4 mb-2 bg-light" th:if="${session.rol == 'EMPLEADO'}">
+    <div class="row py-4 mb-2 bg-light"
+         sec:authorize="hasRole('ROLE_EMPLEADO')">
         <div class="col-md-1">
         </div>
         <div class="col-md-3">
@@ -17,7 +18,9 @@
         </div>
     </div>
 
-    <div class="modal fade" id="solicitudModal" tabindex="-1" aria-hidden="true">
+    <div class="modal fade" id="solicitudModal"
+         tabindex="-1" aria-hidden="true"
+         sec:authorize="hasRole('ROLE_EMPLEADO')">
         <div class="modal-dialog">
             <div class="modal-content">
                 <form method="post" th:action="@{/solicitud/guardar}">
@@ -129,7 +132,8 @@
                                     <td>[[${s.motivo}]]</td>
                                     <td>[[${s.estado}]]</td>
                                     <td>
-                                        <div th:if="${session.rol == 'ADMIN' and s.estado == 'PENDIENTE'}">
+                                        <div sec:authorize="hasRole('ROLE_ADMIN')"
+                                             th:if="${s.estado == 'PENDIENTE'}">
                                             <form class="d-inline"
                                                   method="post"
                                                   th:action="@{/solicitud/{id}/aprobar(id=${s.id})}">

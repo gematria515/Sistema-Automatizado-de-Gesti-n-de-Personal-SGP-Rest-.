@@ -12,54 +12,100 @@
 </head>
 
 <!-- Fragmento #2: menú lateral y barra superior (diseño del prototipo Figma) -->
-<header th:fragment="header" class="d-print-none">
+
+<!-- Fragmento #2: menu lateral y barra superior -->
+<header th:fragment="header" class="d-print-none"
+        xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+
     <aside class="sgp-sidebar">
+
         <a class="sgp-brand" th:href="@{/}">
             <strong>[[#{aplicacion.titulo}]]</strong>
             <small>[[#{aplicacion.subtitulo}]]</small>
         </a>
+
         <div class="sgp-nav-caption">[[#{plantilla.menu}]]</div>
+
         <div class="sgp-menu">
+
             <a th:href="@{/}" class="sgp-link">
-                <i class="fa-solid fa-table-columns"></i> &nbsp; [[#{plantilla.resumen}]]
+                <i class="fa-solid fa-table-columns"></i>
+                &nbsp; [[#{plantilla.resumen}]]
             </a>
-            <a th:if="${session.rol == 'ADMIN'}" th:href="@{/empleado/listado}" class="sgp-link">
-                <i class="fa-solid fa-users"></i> &nbsp; [[#{plantilla.empleados}]]
+
+            <a sec:authorize="hasRole('ROLE_ADMIN')"
+               th:href="@{/empleado/listado}" class="sgp-link">
+                <i class="fa-solid fa-users"></i>
+                &nbsp; [[#{plantilla.empleados}]]
             </a>
-            <a th:if="${session.rol == 'EMPLEADO'}" th:href="@{/turno/mis}" class="sgp-link">
-                <i class="fa-solid fa-calendar-days"></i> &nbsp; [[#{plantilla.misTurnos}]]
+
+            <a sec:authorize="hasRole('ROLE_EMPLEADO')"
+               th:href="@{/turno/mis}" class="sgp-link">
+                <i class="fa-solid fa-calendar-days"></i>
+                &nbsp; [[#{plantilla.misTurnos}]]
             </a>
-            <a th:if="${session.rol == 'ADMIN'}" th:href="@{/turno/listado}" class="sgp-link">
-                <i class="fa-solid fa-calendar-week"></i> &nbsp; [[#{plantilla.turnos}]]
+
+            <a sec:authorize="hasRole('ROLE_ADMIN')"
+               th:href="@{/turno/listado}" class="sgp-link">
+                <i class="fa-solid fa-calendar-week"></i>
+                &nbsp; [[#{plantilla.turnos}]]
             </a>
-            <a th:if="${session.rol == 'EMPLEADO'}" th:href="@{/asistencia}" class="sgp-link">
-                <i class="fa-solid fa-clock"></i> &nbsp; [[#{plantilla.asistencia}]]
+
+            <a sec:authorize="hasRole('ROLE_EMPLEADO')"
+               th:href="@{/asistencia}" class="sgp-link">
+                <i class="fa-solid fa-clock"></i>
+                &nbsp; [[#{plantilla.asistencia}]]
             </a>
-            <a th:href="@{/solicitud/listado}" class="sgp-link">
-                <i class="fa-solid fa-inbox"></i> &nbsp; [[#{plantilla.solicitudes}]]
+
+            <a sec:authorize="isAuthenticated()"
+               th:href="@{/solicitud/listado}" class="sgp-link">
+                <i class="fa-solid fa-inbox"></i>
+                &nbsp; [[#{plantilla.solicitudes}]]
             </a>
-            <a th:if="${session.rol == 'ADMIN'}" th:href="@{/prenomina}" class="sgp-link">
-                <i class="fa-solid fa-file-invoice-dollar"></i> &nbsp; [[#{plantilla.prenomina}]]
+
+            <a sec:authorize="hasRole('ROLE_ADMIN')"
+               th:href="@{/prenomina}" class="sgp-link">
+                <i class="fa-solid fa-file-invoice-dollar"></i>
+                &nbsp; [[#{plantilla.prenomina}]]
             </a>
+
         </div>
-        <div class="sgp-sidebar-footer">
+
+        <div class="sgp-sidebar-footer"
+             sec:authorize="isAuthenticated()">
+
             <span th:text="${session.usuario}">Usuario</span>
+
             <small th:text="${session.rol}">Personal</small>
-            <form th:action="@{/salir}" method="post">
+
+            <form th:action="@{/logout}" method="post">
                 <button type="submit">
                     <i class="fa-solid fa-right-from-bracket"></i>
                     [[#{plantilla.cerrarSesion}]]
                 </button>
             </form>
+
         </div>
+
     </aside>
+
     <div class="sgp-topbar">
-        <span>[[#{aplicacion.titulo}]] <span class="sgp-muted">/ [[#{plantilla.panel}]]</span></span>
-        <span class="sgp-top-user">
-            <span th:text="${session.usuario}">Usuario</span> · <span th:text="${session.rol}">Rol</span>
+
+        <span>
+            [[#{aplicacion.titulo}]]
+            <span class="sgp-muted">/ [[#{plantilla.panel}]]</span>
         </span>
+
+        <span class="sgp-top-user">
+            <span th:text="${session.usuario}">Usuario</span>
+            ·
+            <span th:text="${session.rol}">Rol</span>
+        </span>
+
     </div>
+
 </header>
+
 
 <!-- Fragmento #3: pie de página -->
 <footer th:fragment="footer" class="sgp-footer p-2 d-print-none">
