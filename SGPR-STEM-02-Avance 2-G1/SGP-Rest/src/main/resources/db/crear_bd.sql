@@ -1,3 +1,35 @@
+/*
+  Script de creación de base de datos para SGP-Rest
+  Este script crea el esquema, las tablas, el usuario de la
+  aplicación y carga datos de ejemplo.
+  Ejecutar en MySQL Workbench conectado como root.
+*/
+-- Sección de administración (ejecutar una vez en un entorno de desarrollo)
+drop database if exists sgprest;
+drop user if exists 'sgprest_user'@'%';
+
+-- Creación del esquema
+CREATE database sgprest
+  DEFAULT CHARACTER SET utf8mb4
+  DEFAULT COLLATE utf8mb4_unicode_ci;
+
+-- Creación del usuario de la aplicación (mismos datos que application.properties)
+create user 'sgprest_user'@'%' identified by 'SgpRest2026!';
+
+-- Asignación de permisos
+grant all privileges on sgprest.* to 'sgprest_user'@'%';
+flush privileges;
+
+use sgprest;
+
+-- --- Sección de Creación de Tablas ---
+
+-- Tabla de empleados
+create table empleado (
+  id BIGINT NOT NULL AUTO_INCREMENT,
+  nombre VARCHAR(255) NOT NULL,
+  correo VARCHAR(255) NOT NULL,
+  puesto VARCHAR(255) NOT NULL,
   area VARCHAR(255) NOT NULL,
   tarifa_hora decimal(38,2) NOT NULL CHECK (tarifa_hora >= 0),
   activo boolean NOT NULL DEFAULT TRUE,
@@ -46,8 +78,6 @@ create table solicitud (
   foreign key fk_solicitud_empleado (empleado_id) references empleado(id))
   ENGINE = InnoDB;
 
-<<<<<<< Updated upstream
-=======
 -- ==========================================================
 -- LOGIN Y SECURITY
 -- Si sgprest ya existe, ejecutar SOLO desde esta seccion.
@@ -107,6 +137,7 @@ CREATE TABLE IF NOT EXISTS requisicion_detalle (
     CONSTRAINT fk_det_uniforme FOREIGN KEY (id_uniforme) REFERENCES uniforme(id_uniforme)
 ) ENGINE = InnoDB;
 
+
 USE sgprest;
 
 CREATE TABLE IF NOT EXISTS historial_solicitud (
@@ -121,7 +152,6 @@ CREATE TABLE IF NOT EXISTS historial_solicitud (
     FOREIGN KEY (cuenta_acceso_id) REFERENCES cuenta_acceso(id)
 ) ENGINE=InnoDB;
 
->>>>>>> Stashed changes
 -- --- Sección de Datos de Ejemplo ---
 
 INSERT INTO empleado (nombre, correo, puesto, area, tarifa_hora, activo) VALUES
@@ -146,33 +176,12 @@ INSERT INTO solicitud (empleado_id, tipo, fecha_inicio, fecha_fin, motivo, estad
 (1, 'VACACIONES', DATE_ADD(CURDATE(), INTERVAL 10 DAY), DATE_ADD(CURDATE(), INTERVAL 12 DAY), 'Viaje familiar programado', 'PENDIENTE'),
 (2, 'CAMBIO_TURNO', DATE_ADD(CURDATE(), INTERVAL 4 DAY), DATE_ADD(CURDATE(), INTERVAL 4 DAY), 'Solicito turno de mañana', 'PENDIENTE');
 
+INSERT INTO uniforme (nombre, descripcion, categoria, tallas_disponibles, stock, activo) VALUES
+('Camisa Polo Institucional', 'Polo pique transpirable con logo bordado', 'Camisas', 'XS,S,M,L,XL', 40, TRUE),
+('Pantalón Cargo Operativo', 'Tela antidesgarro con bolsillos laterales', 'Pantalones', '28,30,32,34,36', 25, TRUE),
+('Zapato de Seguridad', 'Puntera compuesta y suela antideslizante', 'Calzado', '38,39,40,41,42,43', 18, TRUE),
+('Chaleco Reflectivo', 'Alta visibilidad con cierre frontal', 'EPP', 'S,M,L,XL', 30, TRUE);
 
--- ==========================================================
--- LOGIN Y SECURITY
--- Si sgprest ya existe, ejecutar SOLO desde esta seccion.
--- El inicio del script elimina y vuelve a crear la base.
--- ==========================================================
-
--- No elimina datos. Las cuentas siguientes son solo para pruebas locales.
-USE sgprest;
-
-CREATE TABLE IF NOT EXISTS perfil_acceso (
-    id BIGINT NOT NULL AUTO_INCREMENT,
-    nombre VARCHAR(30) NOT NULL UNIQUE,
-    PRIMARY KEY (id)
-) ENGINE=InnoDB;
-
-CREATE TABLE IF NOT EXISTS cuenta_acceso (
-    id BIGINT NOT NULL AUTO_INCREMENT,
-    username VARCHAR(75) NOT NULL UNIQUE,
-    password VARCHAR(512) NOT NULL,
-    activo BOOLEAN NOT NULL DEFAULT TRUE,
-    perfil_id BIGINT NOT NULL,
-    empleado_id BIGINT UNIQUE,
-    PRIMARY KEY (id),
-    FOREIGN KEY (perfil_id) REFERENCES perfil_acceso(id),
-    FOREIGN KEY (empleado_id) REFERENCES empleado(id)
-) ENGINE=InnoDB;
 
 INSERT IGNORE INTO perfil_acceso (nombre) VALUES ('ADMIN'), ('EMPLEADO');
 

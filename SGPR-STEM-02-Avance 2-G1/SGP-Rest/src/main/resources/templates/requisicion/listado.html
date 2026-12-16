@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      xmlns="http://www.w3.org/1999/xhtml">
+
+    <head th:replace="~{general/fragmentos :: head}"></head>
+    <body>
+        <header th:replace="~{general/fragmentos :: header}"></header>
+
+        <main class="container my-4">
+            <div th:replace="~{requisicion/fragmentos :: alertas}"></div>
+            <div th:replace="~{requisicion/fragmentos :: encabezadoYCarrito}"></div>
+            <div th:replace="~{requisicion/fragmentos :: catalogoUniformes}"></div>
+            <div th:replace="~{requisicion/fragmentos :: historialRequisiciones}"></div>
+        </main>
+
+        <footer th:replace="~{general/fragmentos :: footer}"></footer>
+    </body>
+</html>
