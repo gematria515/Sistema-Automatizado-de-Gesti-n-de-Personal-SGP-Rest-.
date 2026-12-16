@@ -137,6 +137,21 @@ CREATE TABLE IF NOT EXISTS requisicion_detalle (
     CONSTRAINT fk_det_uniforme FOREIGN KEY (id_uniforme) REFERENCES uniforme(id_uniforme)
 ) ENGINE = InnoDB;
 
+
+USE sgprest;
+
+CREATE TABLE IF NOT EXISTS historial_solicitud (
+    id BIGINT NOT NULL AUTO_INCREMENT,
+    solicitud_id BIGINT NOT NULL,
+    cuenta_acceso_id BIGINT NOT NULL,
+    estado_anterior VARCHAR(30) NOT NULL,
+    estado_nuevo VARCHAR(30) NOT NULL,
+    fecha_cambio DATETIME(6) NOT NULL,
+    PRIMARY KEY (id),
+    FOREIGN KEY (solicitud_id) REFERENCES solicitud(id),
+    FOREIGN KEY (cuenta_acceso_id) REFERENCES cuenta_acceso(id)
+) ENGINE=InnoDB;
+
 -- --- Sección de Datos de Ejemplo ---
 
 INSERT INTO empleado (nombre, correo, puesto, area, tarifa_hora, activo) VALUES

@@ -105,6 +105,17 @@
             <div class="card p-2">
                 <div class="card-header">
                     <h4>[[#{solicitud.listado}]]</h4>
+                    <button th:if="${esAdmin}"
+                            type="button"
+                            class="btn btn-sm btn-outline-success"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#historialSolicitudes"
+                            aria-expanded="false"
+                            aria-controls="historialSolicitudes">
+                        <i class="fa-solid fa-clock-rotate-left me-1"
+                           aria-hidden="true"></i>
+                        [[#{historial.ver}]]
+                    </button>
                 </div>
 
                 <div class="card-body">
@@ -156,7 +167,43 @@
                             </tbody>
                         </table>
                     </div>
+                    
+                    <section id="historialSolicitudes"
+                             class="collapse mt-3"
+                             th:if="${esAdmin}">
 
+                        <h5>[[#{solicitud.historial.titulo}]]</h5>
+
+                        <p th:if="${historialPorSolicitud.isEmpty()}" class="text-muted">
+                            [[#{solicitud.historial.vacio}]]
+                        </p>
+
+                        <div class="table-responsive" th:unless="${historialPorSolicitud.isEmpty()}">
+                            <table class="table table-sm table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>[[#{solicitud.historial.solicitud}]]</th>
+                                        <th>[[#{solicitud.historial.administrador}]]</th>
+                                        <th>[[#{solicitud.historial.estadoAnterior}]]</th>
+                                        <th>[[#{solicitud.historial.estadoNuevo}]]</th>
+                                        <th>[[#{solicitud.historial.fechaHora}]]</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                <th:block th:each="entrada : ${historialPorSolicitud}">
+                                    <tr th:each="h : ${entrada.value}">
+                                        <td th:text="${entrada.key}"></td>
+                                        <td th:text="${h.cuentaAcceso.username}"></td>
+                                        <td th:text="${h.estadoAnterior != null ? (#messages.msgOrNull('solicitud.estado.' + #strings.toLowerCase(h.estadoAnterior)) ?: h.estadoAnterior) : ''}"></td>
+                                        <td th:text="${h.estadoNuevo != null ? (#messages.msgOrNull('solicitud.estado.' + #strings.toLowerCase(h.estadoNuevo)) ?: h.estadoNuevo) : ''}"></td>
+                                        <td th:text="${#temporals.format(h.fechaCambio, 'dd/MM/yyyy HH:mm')}"></td>
+                                    </tr>
+                                </th:block>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+                    
                     <div class="text-center p-2"
                          th:if="${solicitudes == null or solicitudes.empty}">
                         <span>[[#{lista.vacia}]]</span>
