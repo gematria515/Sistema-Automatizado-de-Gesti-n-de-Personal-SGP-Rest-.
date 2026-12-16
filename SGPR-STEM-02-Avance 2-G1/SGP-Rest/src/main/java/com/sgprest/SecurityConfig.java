@@ -1,4 +1,3 @@
-
 package com.sgprest;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -49,6 +48,8 @@ public class SecurityConfig {
                 .requestMatchers(EMPLEADO_URL).hasRole("EMPLEADO")
                 .requestMatchers(ADMIN_URL).hasRole("ADMIN")
                 .requestMatchers(COMUN_URL).hasAnyRole("ADMIN", "EMPLEADO")
+                .requestMatchers("/requisicion/estado/**").hasAnyRole("ADMIN", "ENCARGADO")
+                .requestMatchers("/requisicion/**").authenticated()
                 .anyRequest().denyAll()
         );
 
