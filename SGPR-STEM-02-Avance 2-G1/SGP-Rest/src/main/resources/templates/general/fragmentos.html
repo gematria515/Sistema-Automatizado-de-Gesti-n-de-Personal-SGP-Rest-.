@@ -69,6 +69,15 @@
                 &nbsp; [[#{plantilla.prenomina}]]
             </a>
 
+            <a sec:authorize="isAuthenticated()"
+               th:href="@{/requisicion/listado}" class="sgp-link">
+                <i class="fa-solid fa-shirt"></i>
+                  [[#{plantilla.uniformes}]]
+                <span class="badge rounded-pill bg-warning text-dark ms-2"
+                      th:if="${session.carritoUniformes != null and !session.carritoUniformes.isEmpty()}"
+                      th:text="${#lists.size(session.carritoUniformes)}">0</span>
+            </a>
+
         </div>
 
         <div class="sgp-sidebar-footer"
@@ -77,7 +86,7 @@
             <span th:text="${session.usuario}">Usuario</span>
 
             <small th:text="${session.rol}">Personal</small>
-            
+
             <a class="sgp-language"
                style="transform: translateY(-2px);"
                th:with="enIngles=${#locale.language == 'en'}"
@@ -98,7 +107,7 @@
                     EN
                 </span>
             </a>
-            
+
             <form th:action="@{/logout}" method="post">
                 <button type="submit">
                     <i class="fa-solid fa-right-from-bracket"></i>

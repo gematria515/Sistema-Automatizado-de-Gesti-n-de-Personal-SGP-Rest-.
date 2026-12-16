@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+    <body>
+
+        <!-- 1. Alertas de confirmación o error -->
+        <div th:fragment="alertas">
+            <div th:if="${mensajeExito}" class="alert alert-success alert-dismissible fade show" role="alert">
+                <span th:text="${mensajeExito}"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            <div th:if="${mensajeError}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                <span th:text="${mensajeError}"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        </div>
+
+        <!-- 2. Encabezado, filtro por categoría y botón del Carrito -->
+        <div th:fragment="encabezadoYCarrito" class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+            <div>
+                <h2 class="mb-0"><i class="fa-solid fa-shirt me-2"></i>[[#{requisicion.titulo}]]</h2>
+                <small class="text-muted">[[#{requisicion.subtitulo}]]</small>
+            </div>
+
+            <div class="d-flex gap-2">
+                <form th:action="@{/requisicion/listado}" method="get" class="d-flex gap-2">
+                    <select name="categoria" class="form-select" onchange="this.form.submit()">
+                        <option value="" th:selected="${categoriaSeleccionada == null or categoriaSeleccionada == ''}">
+                            [[#{requisicion.filtro.todas}]]
+                        </option>
+                        <option value="Camisas" th:selected="${categoriaSeleccionada == 'Camisas'}">
+                            [[#{requisicion.categoria.camisas}]]
+                        </option>
+                        <option value="Pantalones" th:selected="${categoriaSeleccionada == 'Pantalones'}">
+                            [[#{requisicion.categoria.pantalones}]]
+                        </option>
+                        <option value="Calzado" th:selected="${categoriaSeleccionada == 'Calzado'}">
+                            [[#{requisicion.categoria.calzado}]]
+                        </option>
+                        <option value="EPP" th:selected="${categoriaSeleccionada == 'EPP'}">
+                            [[#{requisicion.categoria.epp}]]
+                        </option>
+                    </select>
+                </form>
+
+                <button class="btn btn-primary position-relative" type="button"
+                        data-bs-toggle="offcanvas" data-bs-target="#offcanvasCarrito">
+                    <i class="fa-solid fa-cart-shopping me-1"></i> [[#{requisicion.carrito.boton}]]
+                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+                          th:text="${totalPrendas}">0</span>
+                </button>
+            </div>
+
+            <!-- Panel lateral (Offcanvas) del Carrito -->
+            <div class="offcanvas offcanvas-end" tabindex="-1" id="offcanvasCarrito">
+                <div class="offcanvas-header bg-dark text-white">
+                    <h5 class="offcanvas-title">
+                        <i class="fa-solid fa-cart-shopping me-2"></i>[[#{requisicion.carrito.titulo}]]
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
+                </div>
+                <div class="offcanvas-body d-flex flex-column justify-content-between">
+                    <div>
+                        <div th:if="${#lists.isEmpty(carrito)}" class="text-center text-muted my-5">
+                            <i class="fa-solid fa-box-open fa-3x mb-3"></i>
+                            <p>[[#{requisicion.carrito.vacio}]]</p>
+                        </div>
+
+                        <ul class="list-group mb-3" th:if="${!#lists.isEmpty(carrito)}">
+                            <li class="list-group-item d-flex justify-content-between align-items-center"
+                                th:each="item : ${carrito}">
+                                <div>
+                                    <strong th:text="${#messages.msgOrNull('uniforme.' + item.uniforme.idUniforme + '.nombre') ?: item.uniforme.nombre}">Prenda</strong><br/>
+                                    <small class="text-muted">
+                                        [[#{requisicion.talla}]]: <span class="badge bg-secondary" th:text="${item.talla}">M</span>
+                                        | [[#{requisicion.cantidad.abrev}]]: <span th:text="${item.cantidad}">1</span>
+                                    </small>
+                                </div>
+                                <a th:href="@{/requisicion/eliminar(idUniforme=${item.uniforme.idUniforme}, talla=${item.talla})}"
+                                   class="btn btn-sm btn-outline-danger" th:title="#{requisicion.carrito.quitar}">
+                                    <i class="fa-solid fa-trash"></i>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div th:if="${!#lists.isEmpty(carrito)}" class="border-top pt-3">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>[[#{requisicion.carrito.total}]]</span>
+                            <strong th:text="${totalPrendas}">0</strong>
+                        </div>
+                        <form th:action="@{/requisicion/confirmar}" method="post">
+                            <div class="mb-2">
+                                <label class="form-label small">[[#{requisicion.carrito.observaciones}]]</label>
+                                <textarea name="observaciones" class="form-control form-control-sm" rows="2"
+                                          th:placeholder="#{requisicion.carrito.observaciones.placeholder}"></textarea>
+                            </div>
+                            <div class="d-grid gap-2">
+                                <button type="submit" class="btn btn-success">
+                                    <i class="fa-solid fa-circle-check me-1"></i> [[#{requisicion.carrito.confirmar}]]
+                                </button>
+                                <a th:href="@{/requisicion/vaciar}" class="btn btn-outline-secondary btn-sm">
+                                    [[#{requisicion.carrito.vaciar}]]
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. Catálogo de prendas disponibles -->
+        <div th:fragment="catalogoUniformes" class="row row-cols-1 row-cols-md-3 row-cols-lg-4 g-4 mb-5">
+            <div class="col" th:each="u : ${uniformes}">
+                <div class="card h-100 shadow-sm">
+                    <img th:src="${u.rutaImagen != null and u.rutaImagen != '' ? u.rutaImagen : 'https://placehold.co/400x250?text=' + #messages.msg('requisicion.catalogo.sinImagen')}"
+                         class="card-img-top"
+                         th:alt="${#messages.msgOrNull('uniforme.' + u.idUniforme + '.nombre') ?: u.nombre}"
+                         style="height: 180px; object-fit: cover;">
+                    <div class="card-body d-flex flex-column">
+                        <div class="d-flex justify-content-between align-items-start mb-1">
+                            <span class="badge bg-info text-dark"
+                                  th:text="${#messages.msgOrNull('requisicion.categoria.' + #strings.toLowerCase(u.categoria)) ?: u.categoria}">Categoría</span>
+                            <small class="text-success fw-bold">[[#{requisicion.catalogo.stock}]]: [[${u.stock}]]</small>
+                        </div>
+                        <h5 class="card-title"
+                            th:text="${#messages.msgOrNull('uniforme.' + u.idUniforme + '.nombre') ?: u.nombre}">Nombre</h5>
+                        <p class="card-text small text-muted flex-grow-1"
+                           th:text="${#messages.msgOrNull('uniforme.' + u.idUniforme + '.descripcion') ?: u.descripcion}">Descripción</p>
+
+                        <form th:action="@{/requisicion/agregar}" method="post" class="mt-2">
+                            <input type="hidden" name="idUniforme" th:value="${u.idUniforme}"/>
+                            <div class="row g-2 mb-2">
+                                <div class="col-6">
+                                    <label class="form-label small mb-0">[[#{requisicion.talla}]]</label>
+                                    <select name="talla" class="form-select form-select-sm" required>
+                                        <option th:each="t : ${#strings.arraySplit(u.tallasDisponibles, ',')}"
+                                                th:value="${#strings.trim(t)}"
+                                                th:text="${#strings.trim(t)}">M</option>
+                                    </select>
+                                </div>
+                                <div class="col-6">
+                                    <label class="form-label small mb-0">[[#{requisicion.cantidad}]]</label>
+                                    <input type="number" name="cantidad" value="1" min="1" th:max="${u.stock}"
+                                           class="form-control form-control-sm" required/>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-outline-primary btn-sm w-100">
+                                <i class="fa-solid fa-cart-plus me-1"></i> [[#{requisicion.catalogo.agregar}]]
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. Historial de requisiciones y gestión de entregas -->
+        <div th:fragment="historialRequisiciones" class="card shadow-sm">
+            <div class="card-header bg-light">
+                <h5 class="mb-0"><i class="fa-solid fa-clock-rotate-left me-2"></i>[[#{requisicion.historial.titulo}]]</h5>
+            </div>
+            <div class="card-body table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>[[#{requisicion.historial.orden}]]</th>
+                            <th>[[#{requisicion.historial.empleado}]]</th>
+                            <th>[[#{requisicion.historial.fecha}]]</th>
+                            <th>[[#{requisicion.historial.detalle}]]</th>
+                            <th>[[#{requisicion.historial.total}]]</th>
+                            <th>[[#{requisicion.historial.estado}]]</th>
+                            <th sec:authorize="hasRole('ROLE_ADMIN')">[[#{requisicion.historial.accion}]]</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="req : ${todasRequisiciones}">
+                            <td th:text="'#' + ${req.idRequisicion}">#1</td>
+                            <td th:text="${req.empleado.nombre}">Empleado</td>
+                            <td th:text="${#temporals.format(req.fechaSolicitud, 'dd/MM/yyyy HH:mm')}">Fecha</td>
+                            <td>
+                                <ul class="mb-0 ps-3 small">
+                                    <li th:each="det : ${req.detalles}">
+                                        [[${det.cantidad}]]x [[${#messages.msgOrNull('uniforme.' + det.uniforme.idUniforme + '.nombre') ?: det.uniforme.nombre}]] ([[#{requisicion.talla}]] [[${det.talla}]])
+                                    </li>
+                                </ul>
+                            </td>
+                            <td th:text="${req.totalPrendas}">0</td>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="${req.estado == 'ENTREGADA' ? 'bg-success' : (req.estado == 'RECHAZADA' ? 'bg-danger' : 'bg-warning text-dark')}"
+                                      th:text="${#messages.msgOrNull('requisicion.estado.' + #strings.toLowerCase(req.estado)) ?: req.estado}">PENDIENTE</span>
+                            </td>
+                            <td sec:authorize="hasRole('ROLE_ADMIN')">
+                                <form th:if="${req.estado == 'PENDIENTE'}"
+                                      th:action="@{/requisicion/estado/{id}(id=${req.idRequisicion})}"
+                                      method="post" class="d-flex gap-1">
+                                    <button name="estado" value="ENTREGADA" class="btn btn-sm btn-success"
+                                            th:title="#{requisicion.historial.entregar}">
+                                        <i class="fa-solid fa-check"></i>
+                                    </button>
+                                    <button name="estado" value="RECHAZADA" class="btn btn-sm btn-danger"
+                                            th:title="#{requisicion.historial.rechazar}">
+                                        <i class="fa-solid fa-xmark"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </body>
+</html>
