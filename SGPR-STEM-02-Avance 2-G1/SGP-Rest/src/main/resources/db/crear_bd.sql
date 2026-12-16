@@ -46,6 +46,82 @@ create table solicitud (
   foreign key fk_solicitud_empleado (empleado_id) references empleado(id))
   ENGINE = InnoDB;
 
+<<<<<<< Updated upstream
+=======
+-- ==========================================================
+-- LOGIN Y SECURITY
+-- Si sgprest ya existe, ejecutar SOLO desde esta seccion.
+-- El inicio del script elimina y vuelve a crear la base.
+-- ==========================================================
+
+-- No elimina datos. Las cuentas siguientes son solo para pruebas locales.
+CREATE TABLE IF NOT EXISTS perfil_acceso (
+    id BIGINT NOT NULL AUTO_INCREMENT,
+    nombre VARCHAR(30) NOT NULL UNIQUE,
+    PRIMARY KEY (id)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS cuenta_acceso (
+    id BIGINT NOT NULL AUTO_INCREMENT,
+    username VARCHAR(75) NOT NULL UNIQUE,
+    password VARCHAR(512) NOT NULL,
+    activo BOOLEAN NOT NULL DEFAULT TRUE,
+    perfil_id BIGINT NOT NULL,
+    empleado_id BIGINT UNIQUE,
+    PRIMARY KEY (id),
+    FOREIGN KEY (perfil_id) REFERENCES perfil_acceso(id),
+    FOREIGN KEY (empleado_id) REFERENCES empleado(id)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS uniforme (
+    id_uniforme BIGINT NOT NULL AUTO_INCREMENT,
+    nombre VARCHAR(100) NOT NULL,
+    descripcion VARCHAR(255),
+    categoria VARCHAR(50) NOT NULL, -- Ej: Camisas, Pantalones, Calzado, EPP
+    tallas_disponibles VARCHAR(60) DEFAULT 'S,M,L,XL',
+    stock INT NOT NULL DEFAULT 0,
+    ruta_imagen VARCHAR(500),
+    activo BOOLEAN NOT NULL DEFAULT TRUE,
+    PRIMARY KEY (id_uniforme)
+) ENGINE = InnoDB;
+
+CREATE TABLE IF NOT EXISTS requisicion_uniforme (
+    id_requisicion BIGINT NOT NULL AUTO_INCREMENT,
+    id_empleado BIGINT NOT NULL,
+    fecha_solicitud DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+    estado VARCHAR(30) NOT NULL DEFAULT 'PENDIENTE', -- PENDIENTE, APROBADA, ENTREGADA, RECHAZADA
+    total_prendas INT NOT NULL DEFAULT 0,
+    observaciones VARCHAR(255),
+    PRIMARY KEY (id_requisicion),
+    CONSTRAINT fk_req_empleado FOREIGN KEY (id_empleado) REFERENCES empleado(id)
+) ENGINE = InnoDB;
+
+CREATE TABLE IF NOT EXISTS requisicion_detalle (
+    id_detalle BIGINT NOT NULL AUTO_INCREMENT,
+    id_requisicion BIGINT NOT NULL,
+    id_uniforme BIGINT NOT NULL,
+    talla VARCHAR(15) NOT NULL,
+    cantidad INT NOT NULL,
+    PRIMARY KEY (id_detalle),
+    CONSTRAINT fk_det_requisicion FOREIGN KEY (id_requisicion) REFERENCES requisicion_uniforme(id_requisicion) ON DELETE CASCADE,
+    CONSTRAINT fk_det_uniforme FOREIGN KEY (id_uniforme) REFERENCES uniforme(id_uniforme)
+) ENGINE = InnoDB;
+
+USE sgprest;
+
+CREATE TABLE IF NOT EXISTS historial_solicitud (
+    id BIGINT NOT NULL AUTO_INCREMENT,
+    solicitud_id BIGINT NOT NULL,
+    cuenta_acceso_id BIGINT NOT NULL,
+    estado_anterior VARCHAR(30) NOT NULL,
+    estado_nuevo VARCHAR(30) NOT NULL,
+    fecha_cambio DATETIME(6) NOT NULL,
+    PRIMARY KEY (id),
+    FOREIGN KEY (solicitud_id) REFERENCES solicitud(id),
+    FOREIGN KEY (cuenta_acceso_id) REFERENCES cuenta_acceso(id)
+) ENGINE=InnoDB;
+
+>>>>>>> Stashed changes
 -- --- Sección de Datos de Ejemplo ---
 
 INSERT INTO empleado (nombre, correo, puesto, area, tarifa_hora, activo) VALUES

@@ -3,9 +3,10 @@ package com.sgprest.controller;
 import com.sgprest.domain.Solicitud;
 import com.sgprest.service.SolicitudService;
 import jakarta.servlet.http.HttpSession;
-import java.util.Locale;
+import java.security.Principal;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -31,6 +32,13 @@ public class SolicitudController {
 
         model.addAttribute("solicitudes", solicitudes);
         model.addAttribute("totalSolicitudes", solicitudes.size());
+        model.addAttribute("esAdmin", admin);
+
+        if (admin) {
+            model.addAttribute(
+                    "historialPorSolicitud",
+                    solicitudService.getHistorialPorSolicitud());
+        }
 
         return "solicitud/listado";
     }
@@ -51,15 +59,9 @@ public class SolicitudController {
 
         try {
             solicitudService.save(solicitud, idEmpleado);
-
-        } catch (IllegalArgumentException e) {
+        } catch (IllegalArgumentException | IllegalStateException e) {
             titulo = "error";
             detalle = e.getMessage();
-
-        } catch (IllegalStateException e) {
-            titulo = "error";
-            detalle = e.getMessage();
-
         } catch (Exception e) {
             titulo = "error";
             detalle = "solicitud.error05";
@@ -67,8 +69,7 @@ public class SolicitudController {
 
         redirectAttributes.addFlashAttribute(
                 titulo,
-                messageSource.getMessage(
-                        detalle, null, Locale.getDefault()));
+                messageSource.getMessage(detalle, null, LocaleContextHolder.getLocale()));
 
         return "redirect:/solicitud/listado";
     }
@@ -78,9 +79,10 @@ public class SolicitudController {
             @PathVariable Long id,
             @PathVariable String decision,
             HttpSession session,
+            Principal principal,
             RedirectAttributes redirectAttributes) {
 
-        if (!"ADMIN".equals(session.getAttribute("rol"))) {
+        if (principal == null || !"ADMIN".equals(session.getAttribute("rol"))) {
             return "redirect:/";
         }
 
@@ -88,16 +90,10 @@ public class SolicitudController {
         String detalle = "solicitud.actualizada";
 
         try {
-            solicitudService.decidir(id, decision);
-
-        } catch (IllegalArgumentException e) {
+            solicitudService.decidir(id, decision, principal.getName());
+        } catch (IllegalArgumentException | IllegalStateException e) {
             titulo = "error";
             detalle = e.getMessage();
-
-        } catch (IllegalStateException e) {
-            titulo = "error";
-            detalle = e.getMessage();
-
         } catch (Exception e) {
             titulo = "error";
             detalle = "solicitud.error05";
@@ -105,8 +101,7 @@ public class SolicitudController {
 
         redirectAttributes.addFlashAttribute(
                 titulo,
-                messageSource.getMessage(
-                        detalle, null, Locale.getDefault()));
+                messageSource.getMessage(detalle, null, LocaleContextHolder.getLocale()));
 
         return "redirect:/solicitud/listado";
     }
